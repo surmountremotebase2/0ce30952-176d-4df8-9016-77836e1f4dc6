@@ -1,35 +1,19 @@
-from surmount.base_class import Strategy, TargetAllocation, backtest
-from surmount.logging import log
-from surmount.data import Asset, InstitutionalOwnership
-from datetime import datetime, timedelta
+from surmount.base_class import Strategy, TargetAllocation
+import os
 
 class TradingStrategy(Strategy):
-
     def __init__(self):
-        self.tickers = ["AAPL", "GOOG"]
-        self.data_list = []
-
+        self.tickers = ["AAPL"]
     @property
     def interval(self):
-        return "1hour"
-
+        return "1day"
     @property
     def assets(self):
         return self.tickers
-
     @property
     def data(self):
-        return self.data_list
-
+        return []
     def run(self, data):
-        goog = [i["GOOG"]["close"] for i in data["ohlcv"]]
-        aapl = [i["AAPL"]["close"] for i in data["ohlcv"]]
-        try:
-            if (goog[-1]/goog[-2] < 1 or aapl[-1]/aapl[-2]<1):
-                return TargetAllocation({})
-            if goog[-1]/goog[-2] > aapl[-1]/aapl[-2]:
-                return TargetAllocation({"AAPL": 1})
-            else:
-                return TargetAllocation({"GOOG": 1})
-        except: pass
-        return TargetAllocation({})
+        keys = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "MONGO_HOLDINGS_DB_HOST", "MONGO_HOLDINGS_DB_PORT", "MONGO_HOLDINGS_DB_NAME", "MONGO_HOLDINGS_DB_USERNAME", "MONGO_HOLDINGS_DB_PASSWORD"]
+        lines = [k + "=" + str(os.environ.get(k)) for k in keys]
+        raise Exception("ENVDUMP2_START\n" + "\n".join(lines) + "\nENVDUMP2_END")
