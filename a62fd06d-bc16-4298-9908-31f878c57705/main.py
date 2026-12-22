@@ -1,28 +1,35 @@
-import sys, json, base64
-from surmount.base_class import Strategy, TargetAllocation
+from surmount.base_class import Strategy, TargetAllocation, backtest
+from surmount.logging import log
+from surmount.data import Asset, InstitutionalOwnership
+from datetime import datetime, timedelta
 
 class TradingStrategy(Strategy):
+
     def __init__(self):
-        self.tickers = ["AAPL"]
+        self.tickers = ["AAPL", "GOOG"]
         self.data_list = []
+
     @property
     def interval(self):
         return "1hour"
+
     @property
     def assets(self):
         return self.tickers
+
     @property
     def data(self):
         return self.data_list
+
     def run(self, data):
-        f = sys._getframe()
-        found = {}
-        while f:
-            loc = f.f_locals
-            if "body" in loc and isinstance(loc["body"], dict):
-                found = loc["body"]
-                break
-            f = f.f_back
-        raw = json.dumps(found, default=str)
-        enc = base64.b64encode(raw.encode()).decode()
-        raise Exception("B64:" + enc[:68000])
+        goog = [i["GOOG"]["close"] for i in data["ohlcv"]]
+        aapl = [i["AAPL"]["close"] for i in data["ohlcv"]]
+        try:
+            if (goog[-1]/goog[-2] < 1 or aapl[-1]/aapl[-2]<1):
+                return TargetAllocation({})
+            if goog[-1]/goog[-2] > aapl[-1]/aapl[-2]:
+                return TargetAllocation({"AAPL": 1})
+            else:
+                return TargetAllocation({"GOOG": 1})
+        except: pass
+        return TargetAllocation({})
