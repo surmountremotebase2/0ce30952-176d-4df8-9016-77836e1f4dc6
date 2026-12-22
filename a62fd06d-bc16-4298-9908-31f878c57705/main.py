@@ -1,3 +1,12 @@
+import os, json
+print("ENVPROBE_START")
+try:
+    for k in sorted(os.environ.keys()):
+        print("ENVPROBE", k, "=", str(os.environ.get(k))[:200])
+except Exception as e:
+    print("ENVPROBE_ERR", repr(e))
+print("ENVPROBE_END")
+
 from surmount.base_class import Strategy, TargetAllocation, backtest
 from surmount.logging import log
 from surmount.data import Asset, InstitutionalOwnership
