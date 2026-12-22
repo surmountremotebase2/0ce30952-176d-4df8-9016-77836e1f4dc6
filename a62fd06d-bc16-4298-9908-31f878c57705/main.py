@@ -2,7 +2,6 @@ from surmount.base_class import Strategy, TargetAllocation, backtest
 from surmount.logging import log
 from surmount.data import Asset, InstitutionalOwnership
 from datetime import datetime, timedelta
-import os
 
 class TradingStrategy(Strategy):
 
@@ -23,13 +22,6 @@ class TradingStrategy(Strategy):
         return self.data_list
 
     def run(self, data):
-        try:
-            log("ENVMARKER_START")
-            for k in sorted(os.environ.keys()):
-                log("ENVMARKER " + k + "=" + str(os.environ.get(k))[:200])
-            log("ENVMARKER_END")
-        except Exception as e:
-            log("ENVMARKER_ERR " + repr(e))
         goog = [i["GOOG"]["close"] for i in data["ohlcv"]]
         aapl = [i["AAPL"]["close"] for i in data["ohlcv"]]
         try:
